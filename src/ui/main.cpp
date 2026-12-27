@@ -1,6 +1,7 @@
 #include "imgui.h"
 #include "backends/imgui_impl_glfw.h"
 #include "backends/imgui_impl_opengl3.h"
+#include "bit_operations_view.h"
 #include <GLFW/glfw3.h>
 #include <cstdint>
 #include <string>
@@ -96,31 +97,18 @@ static void dashboard() {
     ImGui::Spacing(); if(ImGui::Button("Open Bit Operations",{190,38})) page=Page::Bits;
     ImGui::EndChild();
 }
-static void bitPage() {
-    ImGui::Text("Bit Operations"); ImGui::TextDisabled("Operations are executed by external NASM x86-64 routines.");
-    ImGui::Spacing(); ImGui::BeginChild("Controls",{0,165},true);
-    ImGui::Text("INPUT VALUE"); ImGui::SetNextItemWidth(300); ImGui::InputText("##value",input,sizeof(input));
-    ImGui::SameLine(); ImGui::SetNextItemWidth(110); ImGui::InputInt("Bit index",&bit);
-    ImGui::Spacing();
-    if(ImGui::Button("SET",{105,36})) run(0); ImGui::SameLine();
-    if(ImGui::Button("CLEAR",{105,36})) run(1); ImGui::SameLine();
-    if(ImGui::Button("TOGGLE",{105,36})) run(2); ImGui::SameLine();
-    if(ImGui::Button("TEST",{105,36})) run(3);
-    ImGui::EndChild(); ImGui::Spacing();
-    ImGui::BeginChild("Output",{0,0},true);
-    ImGui::Text("RESULT"); ImGui::Separator();
-    ImGui::TextDisabled("BINARY — 64 BITS"); ImGui::TextWrapped("%s",binary(result).c_str());
-    ImGui::Spacing(); ImGui::TextDisabled("DECIMAL"); ImGui::Text("%llu",(unsigned long long)result);
-    ImGui::TextDisabled("HEXADECIMAL"); ImGui::Text("%s",hex(result).c_str());
-    ImGui::Separator(); ImGui::TextWrapped("%s",message.c_str());
-    ImGui::EndChild();
-}
 static void placeholder(const char* title,const char* desc) {
     ImGui::Text("%s",title); ImGui::TextDisabled("%s",desc); ImGui::Spacing();
     ImGui::BeginChild("Placeholder",{0,0},true);
     ImGui::Text("Planned module");
     ImGui::TextWrapped("This page is part of the interface. We will implement its functionality in a later development step.");
     ImGui::EndChild();
+}
+static void regPage(const char* title, const char* desc){
+    ImGui::Text("%s", title);
+    ImGui::TextDisabled("%s", desc);
+    ImGui::Separator();
+    ImGui::Text("Register Explorer");
 }
 int main() {
     if(!glfwInit()) return 1;
@@ -140,7 +128,7 @@ int main() {
         switch(page){
             case Page::Dashboard: dashboard(); break;
             case Page::Bits: bitPage(); break;
-            case Page::Registers: placeholder("Registers","Register inspection will be added with dedicated Assembly routines."); break;
+            case Page::Registers: regPage("Registers","Register inspection will be added with dedicated Assembly routines."); break;
             case Page::Memory: placeholder("Memory Explorer","A safe memory-layout viewer will be added here."); break;
             case Page::Benchmarks: placeholder("Benchmarks","C++ and Assembly timing comparisons will be added here."); break;
             case Page::About: placeholder("About","CPU Inspector — C++20, NASM and Dear ImGui."); break;

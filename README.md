@@ -198,6 +198,7 @@ nasm -f win64 src/asm/bit_operations.asm -o build/bit_operations.o
 g++ -std=c++20 -O2 \
 -Iexternal/imgui -Iexternal/imgui/backends \
 src/ui/main.cpp \
+src/ui/bit_operations_view.cpp \
 external/imgui/imgui.cpp \
 external/imgui/imgui_draw.cpp \
 external/imgui/imgui_tables.cpp \
