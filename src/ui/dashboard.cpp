@@ -1,6 +1,5 @@
 #include "dashboard.h"
 #include "imgui.h"
-#include "bit_operations_view.h"
 
 bool dashboard() {
     ImGui::Text("Dashboard"); ImGui::TextDisabled("Explore bits, registers and low-level instructions.");

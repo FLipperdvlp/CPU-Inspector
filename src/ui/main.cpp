@@ -2,6 +2,7 @@
 #include "backends/imgui_impl_glfw.h"
 #include "backends/imgui_impl_opengl3.h"
 #include "bit_operations_view.h"
+#include "register_view.h"
 #include "dashboard.h"
 #include <GLFW/glfw3.h>
 #include <cstdint>
@@ -92,12 +93,6 @@ static void placeholder(const char* title,const char* desc) {
     ImGui::TextWrapped("This page is part of the interface. We will implement its functionality in a later development step.");
     ImGui::EndChild();
 }
-static void regPage(const char* title, const char* desc){
-    ImGui::Text("%s", title);
-    ImGui::TextDisabled("%s", desc);
-    ImGui::Separator();
-    ImGui::Text("Register Explorer");
-}
 int main() {
     if(!glfwInit()) return 1;
     const char* glsl="#version 130";
@@ -119,7 +114,9 @@ int main() {
                     page = Page::Bits;
                 break;                
             case Page::Bits: bitPage(); break;
-            case Page::Registers: regPage("Registers","Register inspection will be added with dedicated Assembly routines."); break;
+            case Page::Registers:
+                regPage("Registers", "Register inspection");
+                break;
             case Page::Memory: placeholder("Memory Explorer","A safe memory-layout viewer will be added here."); break;
             case Page::Benchmarks: placeholder("Benchmarks","C++ and Assembly timing comparisons will be added here."); break;
             case Page::About: placeholder("About","CPU Inspector — C++20, NASM and Dear ImGui."); break;
