@@ -2,6 +2,7 @@
 #include "backends/imgui_impl_glfw.h"
 #include "backends/imgui_impl_opengl3.h"
 #include "bit_operations_view.h"
+#include "dashboard.h"
 #include <GLFW/glfw3.h>
 #include <cstdint>
 #include <string>
@@ -17,12 +18,12 @@ extern "C" {
 
 enum class Page { Dashboard, Registers, Bits, Memory, Benchmarks, About };
 static Page page = Page::Dashboard;
-static char input[64] = "0";
-static int bit = 2;
-static std::uint64_t result = 0;
-static std::string message = "Ready.";
+char input[64] = "0";
+int bit = 2;
+std::uint64_t result = 0;
+std::string message = "Ready.";
 
-static std::string binary(std::uint64_t n) {
+std::string binary(std::uint64_t n) {
     std::string s;
     for (int i=63; i>=0; --i) {
         s += ((n >> i) & 1) ? '1' : '0';
@@ -30,7 +31,7 @@ static std::string binary(std::uint64_t n) {
     }
     return s;
 }
-static std::string hex(std::uint64_t n) {
+std::string hex(std::uint64_t n) {
     std::ostringstream s; s << "0x" << std::uppercase << std::hex
       << std::setw(16) << std::setfill('0') << n; return s.str();
 }
@@ -42,7 +43,7 @@ static bool parse(std::uint64_t& n) {
         n=static_cast<std::uint64_t>(v); return true;
     } catch (...) { return false; }
 }
-static void run(int op) {
+void run(int op) {
     std::uint64_t v;
     if (!parse(v)) { message="Invalid number. Use decimal or 0x hexadecimal."; return; }
     if (bit<0 || bit>63) { message="Bit index must be in range 0..63."; return; }
@@ -84,19 +85,6 @@ static void sidebar() {
     ImGui::TextDisabled("NASM / x86-64");
     ImGui::EndChild();
 }
-static void dashboard() {
-    ImGui::Text("Dashboard"); ImGui::TextDisabled("Explore bits, registers and low-level instructions.");
-    ImGui::Spacing();
-    ImGui::BeginChild("Overview",{0,105},true);
-    ImGui::TextDisabled("ARCHITECTURE"); ImGui::SameLine(180); ImGui::TextDisabled("ASSEMBLER"); ImGui::SameLine(360); ImGui::TextDisabled("LANGUAGES");
-    ImGui::Text("x86-64"); ImGui::SameLine(180); ImGui::Text("NASM"); ImGui::SameLine(360); ImGui::Text("C++20 + ASM");
-    ImGui::EndChild();
-    ImGui::Spacing(); ImGui::BeginChild("Welcome",{0,0},true);
-    ImGui::Text("Welcome to CPU Inspector");
-    ImGui::TextWrapped("A small desktop laboratory for understanding binary data and how C++ communicates with Assembly.");
-    ImGui::Spacing(); if(ImGui::Button("Open Bit Operations",{190,38})) page=Page::Bits;
-    ImGui::EndChild();
-}
 static void placeholder(const char* title,const char* desc) {
     ImGui::Text("%s",title); ImGui::TextDisabled("%s",desc); ImGui::Spacing();
     ImGui::BeginChild("Placeholder",{0,0},true);
@@ -126,7 +114,10 @@ int main() {
         ImGui::Begin("Root",nullptr,ImGuiWindowFlags_NoDecoration|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoSavedSettings);
         sidebar(); ImGui::SameLine(); ImGui::BeginChild("Content",{0,0},false);
         switch(page){
-            case Page::Dashboard: dashboard(); break;
+            case Page::Dashboard:
+                if (dashboard())
+                    page = Page::Bits;
+                break;                
             case Page::Bits: bitPage(); break;
             case Page::Registers: regPage("Registers","Register inspection will be added with dedicated Assembly routines."); break;
             case Page::Memory: placeholder("Memory Explorer","A safe memory-layout viewer will be added here."); break;

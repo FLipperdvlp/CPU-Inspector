@@ -195,19 +195,7 @@ nasm -f win64 src/asm/bit_operations.asm -o build/bit_operations.o
 ### 6. Compile the application
 
 ```bash
-g++ -std=c++20 -O2 \
--Iexternal/imgui -Iexternal/imgui/backends \
-src/ui/main.cpp \
-src/ui/bit_operations_view.cpp \
-external/imgui/imgui.cpp \
-external/imgui/imgui_draw.cpp \
-external/imgui/imgui_tables.cpp \
-external/imgui/imgui_widgets.cpp \
-external/imgui/backends/imgui_impl_glfw.cpp \
-external/imgui/backends/imgui_impl_opengl3.cpp \
-build/bit_operations.o \
--o build/CPU-Inspector.exe \
--lglfw3 -lopengl32 -lgdi32
+g++ -std=c++20 -O2 -Iexternal/imgui -Iexternal/imgui/backends src/ui/main.cpp src/ui/bit_operations_view.cpp src/ui/dashboard.cpp external/imgui/imgui.cpp external/imgui/imgui_draw.cpp external/imgui/imgui_tables.cpp external/imgui/imgui_widgets.cpp external/imgui/backends/imgui_impl_glfw.cpp external/imgui/backends/imgui_impl_opengl3.cpp build/bit_operations.o -o build/CPU-Inspector.exe -lglfw3 -lopengl32 -lgdi32
 ```
 
 ### 7. Run
